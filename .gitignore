@@ -38,3 +38,11 @@ next-env.d.ts
 
 
 .env
+
+# Responsive photo export
+/public/prints/
+/.photos.json
+
+# Local SMT review and collaboration history
+/.smt-review-session*
+/.smt-collab-session*

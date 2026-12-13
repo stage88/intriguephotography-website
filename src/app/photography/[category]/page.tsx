@@ -1,61 +1,82 @@
-import fs from 'fs';
-import path from 'path';
-import Image from 'next/image';
-import { getSiteConfig, getPageMetaData, toTitleCase } from '@/lib/utils';
+import Link from 'next/link';
+import { Arrow } from '@/components/arrow';
+import { Enquiry } from '@/components/enquiry';
+import { Portfolio } from '@/components/portfolio';
+import { Breadcrumb } from '@/components/schema';
+import { cover, photos } from '@/lib/photos';
+import {
+  categories,
+  type Category,
+  services,
+  serviceUrl,
+} from '@/lib/services';
+import { email, getPageMetaData, mobile } from '@/lib/utils';
 
-const { navigation } = getSiteConfig();
-export const dynamicParams = false; // only build the known categories
-
+export const dynamicParams = false;
 export function generateStaticParams() {
-  return navigation
-    .filter(c => c.category)
-    .map(c => ({ category: c.category }));
+  return categories.map(category => ({ category }));
 }
 
-export async function generateMetadata({ params }: any) {
+type Props = { params: Promise<{ category: Category }> };
+
+export async function generateMetadata({ params }: Props) {
   const { category } = await params;
-  const title = `${toTitleCase(category)} Photography`;
-  return getPageMetaData({ title });
+  const { heading, description } = services[category];
+  return getPageMetaData({
+    title: heading + ' | NSW South Coast & Canberra',
+    description,
+    path: serviceUrl(category),
+    image: category === 'family' ? photos.family[2] : cover(category),
+  });
 }
 
-function getImages(slug: string): string[] {
-  const dir = path.join(process.cwd(), 'public', 'images', 'photography', slug);
-  try {
-    if (fs.existsSync(dir)) {
-      return fs.readdirSync(dir).filter(f => /\.jpe?g$/i.test(f));
-    }
-  } catch (e) {
-    console.error('Error reading images', e);
-  }
-
-  return [];
-}
-
-export default async function CategoryPage({ params }: any) {
+export default async function CategoryPage({ params }: Props) {
   const { category } = await params;
-  const title = category.charAt(0).toUpperCase() + category.slice(1);
-  const images = getImages(category);
+  const { label, heading, intro, questions, related } = services[category];
   return (
-    <section className='w-full max-w-none'>
-      <h1 className='mb-8 text-4xl font-bold'>{title} Photography</h1>
-      {/* Changed: single column full-width images */}
-      <div className='flex flex-col gap-8'>
-        {images.map(img => (
-          <figure
-            key={img}
-            className='relative w-full overflow-hidden rounded shadow'>
-            <Image
-              src={`/images/photography/${category}/${img}`}
-              alt={img}
-              className='h-auto w-full object-cover'
-              width={2000} // arbitrary large width for responsive scaling
-              height={1333} // maintain a 3:2-ish ratio; adjust if desired
-              sizes='100vw'
-              loading='lazy'
-            />
-          </figure>
-        ))}
+    <article>
+      <Breadcrumb path={serviceUrl(category)} name={label} />
+      <div className='intro'>
+        <div>
+          <div className='small'>NSW South Coast &amp; Canberra</div>
+          <h1>{heading}</h1>
+        </div>
+        <div>
+          <p>{intro}</p>
+          <Link className='line' href='/contact/'>
+            Enquire with Nina <Arrow />
+          </Link>
+        </div>
       </div>
-    </section>
+      <Portfolio key={category} label={label} photos={photos[category]} />
+      <section className='bio planning'>
+        <div>
+          <div className='small'>{label}</div>
+          <h2>
+            {category === 'weddings'
+              ? 'Your wedding day'
+              : 'Planning a session'}
+          </h2>
+          <Enquiry value={email} />
+          <Enquiry value={mobile} />
+        </div>
+        <div>
+          {questions.map(([question, answer]) => (
+            <div key={question}>
+              <h3>{question}</h3>
+              <p>{answer}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+      <nav className='related' aria-label='Related collections'>
+        <span className='small'>Explore more</span>
+        {related.map(key => (
+          <Link className='line' href={serviceUrl(key)} key={key}>
+            {services[key].label} <Arrow />
+          </Link>
+        ))}
+      </nav>
+    </article>
   );
 }
