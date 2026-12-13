@@ -1,15 +1,18 @@
-'use client';
-import { GoogleTagManager } from '@next/third-parties/google';
-import React from 'react';
-
+import { GoogleAnalytics } from '@next/third-parties/google';
 import '../styles/index.css';
-
 import Footer from '@/components/footer';
 import Navigation from '@/components/navigation';
-import { getSiteConfig } from '@/lib/utils';
-import Head from './head';
+import { gaId, themeKey } from '@/lib/utils';
 
-const { gtmId } = getSiteConfig();
+export const metadata = { icons: { icon: '/favicon.ico' } };
+
+// Apply saved overrides before the static page paints. CSS handles System.
+const initialiseTheme = `
+  try {
+    const theme = localStorage.getItem('${themeKey}');
+    if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+  } catch {}
+`;
 
 export default function RootLayout({
   children,
@@ -17,21 +20,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html suppressHydrationWarning={true} lang='en'>
+    <html lang='en-AU' suppressHydrationWarning>
       <head>
-        <Head></Head>
+        <script dangerouslySetInnerHTML={{ __html: initialiseTheme }} />
       </head>
-      <GoogleTagManager gtmId={gtmId} />
       <body>
-        {/* Remove md: two-column layout so < lg main is full width */}
-        <div className='grid min-h-screen lg:grid-cols-[22rem_1fr]'>
-          <Navigation />
-          <main className='flex min-h-screen flex-col p-4'>
-            <div className='flex-1'>{children}</div>
-            <Footer />
-          </main>
-        </div>
+        <Navigation />
+        <main>{children}</main>
+        <Footer />
       </body>
+      <GoogleAnalytics gaId={gaId} />
     </html>
   );
 }

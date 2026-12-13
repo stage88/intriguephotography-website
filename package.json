@@ -7,7 +7,10 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "prebuild": "node scripts/photos.mjs",
+    "prestart": "node scripts/photos.mjs",
     "build": "next build",
+    "check:export": "node scripts/check-export.mjs",
     "start": "next dev",
     "preview": "serve bin",
     "lint": "eslint ./src",
@@ -24,6 +27,7 @@
     "postcss": "8.5.35",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "sharp": "0.35.6",
     "tailwind-merge": "3.7.3",
     "tailwindcss": "4.3.5",
     "tailwindcss-animate": "1.0.7",

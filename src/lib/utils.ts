@@ -1,122 +1,55 @@
-import { Metadata } from 'next';
+import type { Metadata } from 'next';
+import type { Photo } from './photos';
 
-export function toTitleCase(str: string) {
-  return str.replace(/\b\w/g, char => char.toUpperCase());
-}
+export const siteUrl = 'https://intriguephotography.com.au';
+export const siteName = 'Intrigue Photography & Gallery';
+export const gaId = 'G-8G4TVKDKJT';
+export const themeKey = 'intrigue-theme';
+export const email = 'nina@intriguephotography.com.au';
+export const mobile = '0413 594 266';
+export const phone = '02 6238 3300';
+export const address = {
+  streetAddress: '125 Bingie Rd',
+  addressLocality: 'Meringo',
+  addressRegion: 'NSW',
+  postalCode: '2537',
+  addressCountry: 'AU',
+};
+export const instagram = 'https://www.instagram.com/nina_intriguephotography/';
+export const facebook =
+  'https://www.facebook.com/p/Intrigue-Photography-100045431628365/';
 
-export function getSiteConfig() {
-  return {
-    siteUrl: 'https://intriguephotography.com.au',
-    author: '@stage88',
-    email: 'nina@intriguephotography.com.au',
-    phone: '02 6238 3300',
-    mobile: '0413 594 266',
-    address: '125 Bingie Rd, Meringo NSW 2537',
-    gtmId: 'G-8G4TVKDKJT',
-    navigation: [
-      {
-        href: '/photography/weddings',
-        label: 'Weddings',
-        category: 'weddings',
-        hero: '/images/photography/weddings/weddings-01.jpg',
-      },
-      {
-        href: '/photography/maternity',
-        label: 'Maternity',
-        category: 'maternity',
-        hero: '/images/photography/maternity/maternity-01.jpg',
-      },
-      {
-        href: '/photography/newborn',
-        label: 'Newborn',
-        category: 'newborn',
-        hero: '/images/photography/newborn/newborn-01.jpg',
-      },
-      {
-        href: '/photography/children',
-        label: 'Children',
-        category: 'children',
-        hero: '/images/photography/children/children-01.jpg',
-      },
-      {
-        href: '/photography/family',
-        label: 'Family',
-        category: 'family',
-        hero: '/images/photography/family/family-01.jpg',
-      },
-      { href: '/about', label: 'About' },
-      { href: '/contact', label: 'Contact' },
-    ],
+type Page = { title: string; path: string; description: string; image: Photo };
+
+export function getPageMetaData(page: Page | { title: string }): Metadata {
+  const title = page.title + ' | Intrigue Photography';
+  if (!('path' in page)) return { title, robots: { index: false } };
+  const { path, description, image } = page;
+  const canonical = siteUrl + path;
+  const preview = {
+    url: siteUrl + image.src,
+    width: image.width,
+    height: image.height,
+    alt: image.alt,
   };
-}
-
-export function getPageMetaData(meta?: Metadata): Metadata {
-  const siteName = 'Intrigue Photography and Gallery';
-  const title = meta?.title ? `${meta.title} - ${siteName}` : siteName;
-  const description =
-    'Intrigue Photography and Gallery, led by photographer Nina Lange, offers professional and creative photography ' +
-    'services across Canberra and the NSW South Coast. Specialising in newborn, children, family, couples, and wedding ' +
-    'photography, we combine artistic talent with a friendly, personalised approach. Our gallery showcases fine art ' +
-    "photography and unique prints, inviting you to explore and purchase stunning, thoughtful imagery that captures life's most meaningful moments.";
-
-  if (meta?.title) {
-    delete meta.title;
-  }
-
   return {
     title,
     description,
-    icons: {
-      icon: [
-        {
-          url: '/favicon.ico',
-          type: 'image/x-icon',
-        },
-      ],
-    },
-    keywords: [
-      'intrigue photography and gallery',
-      'nina lange photographer',
-      'professional photography canberra',
-      'fine art photography canberra',
-      'creative imagery gallery',
-      'family photography canberra',
-      'newborn photography canberra',
-      'children photography canberra',
-      'couples photography canberra',
-      'wedding photography canberra',
-      'artistic portrait photography',
-      'personalised photography services',
-      'fine art prints canberra',
-      'buy photography art canberra',
-      'photography gallery canberra',
-      'stunning photography canberra',
-      'commercial photography expertise',
-      'photographer with design degree',
-      'professional friendly photographer',
-      'canberra wedding photographer',
-      'canberra family portraits',
-      'canberra newborn portraits',
-      'canberra children portraits',
-      'creative photography canberra',
-      'art photography gallery canberra',
-    ],
+    alternates: { canonical },
     openGraph: {
-      title: siteName,
+      title,
       description,
-      url: 'https://intriguephotography.com.au',
+      url: canonical,
       siteName,
-      images: [
-        {
-          url: 'https://intriguephotography.com.au/images/logo-1.png',
-          width: 222,
-          height: 1031,
-          alt: siteName,
-        },
-      ],
+      images: [preview],
       locale: 'en_AU',
       type: 'website',
     },
-    ...(meta ?? {}),
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [preview],
+    },
   };
 }

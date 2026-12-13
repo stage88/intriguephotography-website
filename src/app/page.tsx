@@ -1,72 +1,70 @@
-import { getPageMetaData, getSiteConfig, toTitleCase } from '@/lib/utils';
 import Link from 'next/link';
-import Image from 'next/image';
+import { Arrow } from '@/components/arrow';
+import { Featured } from '@/components/featured';
+import { Photograph } from '@/components/photograph';
+import { Business } from '@/components/schema';
+import { cover, photos, portrait } from '@/lib/photos';
+import { categories, services, serviceUrl } from '@/lib/services';
+import { getPageMetaData } from '@/lib/utils';
 
-const { navigation } = getSiteConfig();
-export const metadata = getPageMetaData();
-
-function getTileClasses(i: number) {
-  // Pattern: 0 full-width, 1 tall-left, 2 small-top-right, 3 small-bottom-right, 4 full-width, repeat
-  const patternIndex = i % 5;
-  switch (patternIndex) {
-    case 0:
-    case 4:
-      return 'col-span-full row-span-2';
-    case 1:
-      return 'row-span-2';
-    default:
-      return 'row-span-1';
-  }
-}
+export const metadata = getPageMetaData({
+  path: '/',
+  title: 'NSW South Coast Portrait Photographer | Nina Lange',
+  description:
+    'Nina Lange photographs families, newborns, expectant parents, children and weddings on the NSW South Coast and in Canberra. Based in Meringo, NSW.',
+  image: photos.family[0],
+});
 
 export default function HomePage() {
-  const items = navigation.filter(c => c.category);
-
+  const slides = categories.map(category => ({
+    href: serviceUrl(category),
+    label: services[category].label,
+    photo: cover(category),
+  }));
   return (
-    <section className='w-full'>
-      <h1 className='mb-8 text-4xl font-bold'>
-        Intrigue Photography &amp; Gallery
+    <>
+      <Business />
+      <h1 className='sr-only'>
+        NSW South Coast portrait photographer Nina Lange
       </h1>
-      <div className='grid auto-rows-[180px] grid-cols-1 gap-4 md:auto-rows-[220px] md:grid-cols-2'>
-        {items.map((c, i) => {
-          const tileShape = getTileClasses(i);
-
-          // If it's a full-width row, force it to span both columns on md+
-          const spanClasses = tileShape.includes('col-span-full')
-            ? 'md:col-span-2'
-            : '';
-
-          const label = toTitleCase(c.label || c.category || '');
-
-          return (
-            <Link
-              key={label + i}
-              href={c.href}
-              className={`group relative block overflow-hidden rounded-lg bg-gray-200 shadow-sm ring-1 ring-black/5 transition hover:shadow-md ${tileShape} ${spanClasses}`}>
-              {c.hero && (
-                <Image
-                  src={c.hero}
-                  alt={c.label}
-                  fill
-                  sizes='(max-width: 768px) 100vw, (min-width: 769px) 50vw'
-                  className='object-cover transition duration-500 group-hover:scale-105'
-                  priority={i < 3}
-                />
-              )}
-
-              {/* Dark overlay for readability */}
-              <div className='pointer-events-none absolute inset-0 bg-gradient-to-tr from-black/40 via-black/10 to-transparent opacity-70 transition group-hover:opacity-60' />
-
-              {/* Category label top-right */}
-              <div className='absolute top-2 right-2'>
-                <span className='rounded px-2 py-1 text-2xl font-bold tracking-wide text-white backdrop-blur'>
-                  {label}
-                </span>
-              </div>
+      <Featured slides={slides} />
+      <section className='shore'>
+        <div className='small'>Portrait photography</div>
+        <h2>
+          From the first days
+          <br />
+          to the <em>long summers.</em>
+        </h2>
+        <div className='strip'>
+          {categories.map(category => (
+            <Link key={category} href={serviceUrl(category)}>
+              <Photograph
+                photo={portrait(category)}
+                sizes='(max-width: 760px) 44vw, 18vw'
+              />
+              <span>
+                {services[category].label} <Arrow diagonal />
+              </span>
             </Link>
-          );
-        })}
-      </div>
-    </section>
+          ))}
+        </div>
+      </section>
+      <section className='bio'>
+        <div>
+          <div className='small'>Behind the camera</div>
+          <h2>Nina Lange</h2>
+        </div>
+        <div>
+          <p>
+            I'm based in Meringo on the NSW South Coast. I photograph families
+            here and in Canberra, from the first days with a newborn to the
+            afternoons when nobody wants to leave the beach.
+          </p>
+          <Link className='line' href='/about/'>
+            About Nina <Arrow />
+          </Link>
+        </div>
+      </section>
+    </>
   );
 }
